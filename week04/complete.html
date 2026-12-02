@@ -64,6 +64,23 @@
                     autocomplete="nickname"
                 >
 
+                <p class="email-notice"><br>
+                    📧 Please provide a valid email address. Your email
+                    will be used to identify participants and contact
+                    prize winners regarding prize arrangements.
+                </p>
+
+            <label for="email">Enter your email address:</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    maxlength="100"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required
+                >
+
                 <p id="submission-message" role="status"></p>
 
                 <button
@@ -212,15 +229,25 @@
         const nicknameInput =
             document.getElementById("nickname");
 
+        const emailInput =
+            document.getElementById("email");
+
         const message =
             document.getElementById("submission-message");
 
         submitButton.addEventListener("click", async () => {
             const nickname = nicknameInput.value.trim();
+            const email = document.getElementById("email").value.trim();
 
             if (!nickname || nickname.length > 20) {
                 message.textContent =
                     "Please enter a nickname (1–20 characters).";
+                return;
+            }
+
+            if (!email || !emailInput.checkValidity()) {
+                message.textContent =
+                    "Please enter a valid email address.";
                 return;
             }
 
@@ -250,6 +277,7 @@
                     body: JSON.stringify({
                         action: "submit",
                         nickname: nickname,
+                        email: email,
                         week: "WEEK_04",
                         answers: [
                             savedAnswers["1"],
