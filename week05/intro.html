@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRIM Library Weekly Quiz - Week 05</title>
+
+    <!-- Shared CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Week 05 Intro CSS -->
+    <link rel="stylesheet" href="css/intro.css">
+</head>
+
+<body>
+
+    <div class="intro-container">
+
+        <div class="intro-hero">
+            <div class="intro-icon">🌿</div>
+
+            <span class="week-label">WEEK 05</span>
+
+            <h1>FRIM Library Weekly Quiz</h1>
+
+            <p class="intro-description">
+                Discover more about Malaysia's fascinating flora and fauna
+                through this week's interactive quiz!
+            </p>
+        </div>
+
+        <div class="intro-features">
+
+            <div class="intro-feature">
+                <div class="feature-icon">🌳</div>
+                <h3>Explore Nature</h3>
+                <p>Discover interesting facts about flora and fauna.</p>
+            </div>
+
+            <div class="intro-feature">
+                <div class="feature-icon">📚</div>
+                <h3>Learn Something New</h3>
+                <p>Expand your knowledge through FRIM publications.</p>
+            </div>
+
+            <div class="intro-feature">
+                <div class="feature-icon">🧠</div>
+                <h3>Test Your Knowledge</h3>
+                <p>Answer the questions and challenge yourself!</p>
+            </div>
+
+        </div>
+
+        <!-- Quiz Information -->
+        <section class="quiz-info">
+
+            <h2>Ready to Begin?</h2>
+
+            <p>🔒 Only 1 Attempt will be allowed.</p>
+            <p>📝 3 questions. Please answer all questions.</p>
+            <p>🏆 10 marks for each correct answer</p>
+            <p>⭐ Maximum score: 30 marks</p>
+            <p>⏱️ Your completion time will be recorded.</p>
+            <p>🎁 Exciting prizes await our top performers!</p>
+
+        </section>
+
+        <!-- Participant Registration -->
+        <section class="quiz-info registration-section">
+
+            <h2>👤 Participant Registration</h2>
+
+            <p>
+                Please enter your details before starting the quiz.
+            </p>
+
+            <label for="nickname">Nickname</label>
+
+            <input
+                type="text"
+                id="nickname"
+                maxlength="20"
+                placeholder="Enter your nickname"
+                autocomplete="nickname"
+                required
+            >
+
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                maxlength="100"
+                placeholder="Enter your email address"
+                autocomplete="email"
+                required
+            >
+
+            <p class="email-notice">
+                Your email will be used to identify participants
+                and contact prize winners regarding prize arrangements.
+            </p>
+
+            <p id="registration-message" role="status"></p>
+
+        </section>
+
+        <div class="intro-actions">
+
+            <button
+                type="button"
+                class="intro-button"
+                id="start-quiz-button">
+                Start Quiz
+            </button>
+
+            <a href="../leaderboard.html"
+               class="intro-button leaderboard-link">
+                🏆 VIEW LEADERBOARD
+            </a>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="intro-footer">
+
+            <p>
+                Want to explore more?
+                Discover related publications through
+                <a
+                    href="https://fred.frim.gov.my/"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    https://fred.frim.gov.my
+                </a>.
+            </p>
+
+            <p>Learn something new today!</p>
+
+        </footer>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../js/button_sound.js"></script>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzK6Ms0EAsJMfjKjIwOlm5g_ApmVDVEaGuFbOHThF4eKvBxEcfvvqzSgwm5VGPGOC5aAw/exec";
+
+        const nicknameInput = document.getElementById("nickname");
+        const emailInput = document.getElementById("email");
+        const startButton = document.getElementById("start-quiz-button");
+        const message = document.getElementById("registration-message");
+        const registrationSection = document.querySelector(".registration-section");
+
+        // STORAGE KEYS
+        const nicknameKey = "frimQuizWeek05Nickname";
+        const emailKey = "frimQuizWeek05Email";
+        const startTimeKey = "frimQuizWeek05StartTime";
+        const answersKey = "frimQuizWeek05Answers";
+        const completedKey = "frimQuizWeek05Completed";
+
+        // DETERMINE NEXT QUESTION
+        function getResumePage() {
+
+            let answers = {};
+
+            try {
+                answers = JSON.parse(
+                    localStorage.getItem(answersKey) || "{}"
+                );
+            } catch (error) {
+                answers = {};
+            }
+
+            if (!answers["1"]) {
+                return { page: "index.html", order: 1 };
+            }
+
+            if (!answers["2"]) {
+                return { page: "q2.html", order: 3 };
+            }
+
+            if (!answers["3"]) {
+                return { page: "q3.html", order: 5 };
+            }
+
+            return { page: "complete.html", order: 7 };
+        }
+
+        // CHECK FOR UNFINISHED ATTEMPT
+        function checkExistingAttempt() {
+
+            const nickname = localStorage.getItem(nicknameKey);
+            const email = localStorage.getItem(emailKey);
+            const startTime = localStorage.getItem(startTimeKey);
+            const isCompleted = localStorage.getItem(completedKey);
+
+            if (nickname && email && startTime && isCompleted !== "true") {
+
+                nicknameInput.value = nickname;
+                emailInput.value = email;
+
+                registrationSection.style.display = "none";
+
+                message.textContent =
+                    "You have an unfinished attempt. Click below to continue.";
+
+                startButton.textContent = "CONTINUE QUIZ";
+
+                return true;
+            }
+
+            return false;
+        }
+
+        // CONTINUE EXISTING ATTEMPT
+        function continueQuiz() {
+
+            const resume = getResumePage();
+
+            sessionStorage.setItem(
+                "frimQuizWeek05HighestPage",
+                String(resume.order)
+            );
+
+            window.location.href = resume.page;
+        }
+
+        // INITIAL CHECK
+        const hasUnfinishedAttempt = checkExistingAttempt();
+
+        // BUTTON ACTION
+        startButton.addEventListener("click", async () => {
+
+            // RESUME EXISTING ATTEMPT
+            if (hasUnfinishedAttempt) {
+                continueQuiz();
+                return;
+            }
+
+            const nickname = nicknameInput.value.trim();
+            const email = emailInput.value.trim().toLowerCase();
+
+            // VALIDATE NICKNAME
+            if (
+                !nickname ||
+                nickname.length > 20 ||
+                !/^[a-zA-Z0-9 _-]+$/.test(nickname)
+            ) {
+                message.textContent =
+                    "Please enter a valid nickname (1–20 characters).";
+                return;
+            }
+
+            // VALIDATE EMAIL
+            if (!email || !emailInput.checkValidity()) {
+                message.textContent =
+                    "Please enter a valid email address.";
+                return;
+            }
+
+            startButton.disabled = true;
+            message.textContent = "Registering your attempt...";
+
+            try {
+
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify({
+                        action: "startAttempt",
+                        nickname: nickname,
+                        email: email,
+                        week: "WEEK_05"
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.message);
+                }
+
+                // STORE PARTICIPANT INFORMATION
+                localStorage.setItem(nicknameKey, nickname);
+                localStorage.setItem(emailKey, email);
+                localStorage.setItem(startTimeKey, result.startedAt);
+
+                // CLEAR PREVIOUS PROGRESS
+                localStorage.removeItem(answersKey);
+                localStorage.removeItem("frimQuizWeek05TimeTaken");
+                localStorage.removeItem(completedKey);
+
+                // RESET NAVIGATION
+                sessionStorage.removeItem("frimQuizWeek05HighestPage");
+
+                // START QUIZ
+                window.location.href = "index.html";
+
+            } catch (error) {
+
+                message.textContent =
+                    error.message ||
+                    "Unable to register. Please try again.";
+
+                startButton.disabled = false;
+            }
+        });
+    </script>
+
+    <script src="js/navigation_w5.js"></script>
+
+</body>
+</html>

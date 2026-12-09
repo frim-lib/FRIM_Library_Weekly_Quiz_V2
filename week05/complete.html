@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Library Weekly Quiz - W05</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+    <main class="quiz-container">
+
+        <!-- Header -->
+        <header class="quiz-header">
+            <h1>LIBRARY WEEKLY QUIZ</h1>
+            <p>Week 05</p>
+        </header>
+
+        <!-- Quiz Completed -->
+        <section class="result-page correct-card">
+
+            <div class="result-title">
+                🎉 QUIZ COMPLETED!
+            </div>
+
+            <!-- Completion Message -->
+            <div class="result-message">
+
+                <p>
+                    Congratulations! You have completed the<br>
+                    <strong>FRIM Library Weekly Quiz - Week 05.</strong>
+                </p>
+
+                <p>
+                    We hope you discovered something new this week.
+                </p>
+
+            </div>
+
+            <!-- Quiz Score -->
+            <div class="info-card">
+
+                <h3>🏆 YOUR QUIZ SCORE</h3>
+
+                <p id="score-display">Calculating score...</p>
+
+                <p id="time-display">Calculating time...</p>
+
+            </div>
+
+            <!-- Participant Details -->
+            <div class="info-card">
+
+                <h3>👤 PARTICIPANT DETAILS</h3>
+
+                <p>
+                    <strong>Nickname:</strong>
+                    <span id="nickname-display">Loading...</span>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <span id="email-display">Loading...</span>
+                </p>
+
+                <p class="email-notice">
+                    Your registered details will be used
+                    for leaderboard identification and
+                    prize-winner contact purposes.
+                </p>
+
+            </div>
+
+            <!-- Global Leaderboard -->
+            <div class="info-card">
+
+                <h3>🏆 GLOBAL LEADERBOARD</h3>
+
+                <p>
+                    Submit your score to see how you rank
+                    against other participants.
+                </p>
+
+                <p id="submission-message" role="status"></p>
+
+                <button
+                    type="button"
+                    id="submit-score-button"
+                    class="next-button">
+                    SUBMIT SCORE
+                </button>
+
+                <a href="../leaderboard.html" class="leaderboard-button">
+                    🏆 VIEW GLOBAL LEADERBOARD
+                </a>
+
+            </div>
+
+            <!-- Keep Exploring -->
+            <div class="info-card">
+
+                <h3>🌿 KEEP EXPLORING</h3>
+
+                <p>
+                    The FRIM Library provides access to information
+                    and publications related to forestry,
+                    biodiversity, plants and forest research.
+                </p>
+
+                <p>
+                    Explore more resources and discover
+                    interesting information through FReD.
+                </p>
+
+            </div>
+
+            <!-- FReD -->
+            <div class="fred-section">
+
+                <p>Want to learn more?</p>
+
+                <p>
+                    Explore FRIM's research and library resources
+                    through <strong>FReD</strong>.
+                </p>
+
+                <a
+                    href="https://fred.frim.gov.my/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="fred-button">
+                    EXPLORE ON FReD
+                </a>
+
+            </div>
+
+            <!-- Home -->
+            <section class="submit-section">
+
+                <a href="intro.html" class="back-button">
+                    HOME
+                </a>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        // ========================================
+        // WEEK 05 SCORE AND LEADERBOARD
+        // ========================================
+
+        const API_URL = "https://script.google.com/macros/s/AKfycbzK6Ms0EAsJMfjKjIwOlm5g_ApmVDVEaGuFbOHThF4eKvBxEcfvvqzSgwm5VGPGOC5aAw/exec";
+
+        const correctAnswers = {
+            "1": "C",
+            "2": "B",
+            "3": "A"
+        };
+
+        // ========================================
+        // LOCAL STORAGE KEYS
+        // ========================================
+
+        const answersStorageKey = "frimQuizWeek05Answers";
+
+        const nicknameKey = "frimQuizWeek05Nickname";
+        const emailKey = "frimQuizWeek05Email";
+        const timerStartKey = "frimQuizWeek05StartTime";
+        const completedKey = "frimQuizWeek05Completed";
+
+        // ========================================
+        // GET PARTICIPANT DETAILS
+        // ========================================
+
+        const nickname = localStorage.getItem(nicknameKey) || "";
+        const email = localStorage.getItem(emailKey) || "";
+
+        document.getElementById("nickname-display").textContent =
+            nickname || "Not available";
+
+        document.getElementById("email-display").textContent =
+            email || "Not available";
+
+        // ========================================
+        // GET SAVED ANSWERS
+        // ========================================
+
+        let savedAnswers = {};
+
+        try {
+            savedAnswers = JSON.parse(
+                localStorage.getItem(answersStorageKey) || "{}"
+            );
+        } catch (error) {
+            savedAnswers = {};
+        }
+
+        // ========================================
+        // CALCULATE SCORE
+        // ========================================
+
+        let score = 0;
+
+        Object.keys(correctAnswers).forEach(question => {
+
+            if (
+                savedAnswers[question] === correctAnswers[question]
+            ) {
+                score += 10;
+            }
+
+        });
+
+        document.getElementById("score-display").textContent =
+            `${score} / 30 marks`;
+
+        // ========================================
+        // QUIZ TIMER
+        // ========================================
+
+        const startTime = localStorage.getItem(timerStartKey);
+
+        let timeTaken = null;
+
+        if (startTime) {
+
+            const startTimestamp = new Date(startTime).getTime();
+
+            if (Number.isFinite(startTimestamp)) {
+
+                timeTaken = Math.max(
+                    0,
+                    Math.floor((Date.now() - startTimestamp) / 1000)
+                );
+
+                const minutes = Math.floor(timeTaken / 60);
+                const seconds = timeTaken % 60;
+
+                const formattedTime =
+                    `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+
+                document.getElementById("time-display").textContent =
+                    `⏱️ Time Taken: ${formattedTime}`;
+
+            } else {
+
+                document.getElementById("time-display").textContent =
+                    "⏱️ Time Taken: Not available";
+
+            }
+
+        } else {
+
+            document.getElementById("time-display").textContent =
+                "⏱️ Time Taken: Not available";
+
+        }
+
+        // ========================================
+        // SUBMIT SCORE
+        // ========================================
+
+        const submitButton =
+            document.getElementById("submit-score-button");
+
+        const message =
+            document.getElementById("submission-message");
+
+        submitButton.addEventListener("click", async () => {
+
+            // Validate participant details
+            if (!nickname || !email) {
+                message.textContent =
+                    "Participant details are missing. Please contact the quiz administrator.";
+                return;
+            }
+
+            // Validate all answers
+            const allQuestionsAnswered =
+                Object.keys(correctAnswers).every(question =>
+                    ["A", "B", "C", "D"].includes(savedAnswers[question])
+                );
+
+            if (!allQuestionsAnswered) {
+                message.textContent =
+                    "Your quiz answers are incomplete.";
+                return;
+            }
+
+            // Prevent duplicate submission
+            if (localStorage.getItem(completedKey) === "true") {
+                message.textContent =
+                    "Your quiz has already been submitted.";
+                submitButton.disabled = true;
+                return;
+            }
+
+            submitButton.disabled = true;
+            message.textContent = "Submitting your score...";
+
+            try {
+                await fetch(API_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify({
+                        action: "submit",
+                        nickname: nickname,
+                        email: email,
+                        week: "WEEK_05",
+                        answers: [
+                            savedAnswers["1"],
+                            savedAnswers["2"],
+                            savedAnswers["3"]
+                        ]
+                    })
+                });
+
+                // Mark quiz as completed locally
+                localStorage.setItem(completedKey, "true");
+
+                message.textContent =
+                    "Your submission request has been sent. Please check the leaderboard shortly.";
+
+            } catch (error) {
+                message.textContent =
+                    "Could not send your score. Please try again.";
+
+                submitButton.disabled = false;
+            }
+        });
+
+                // Check whether the quiz has already been submitted
+        if (localStorage.getItem(completedKey) === "true") {
+            submitButton.disabled = true;
+            message.textContent = "Your quiz has already been submitted.";
+        }
+
+    </script>
+
+    <script src="../js/button_sound.js"></script>
+    <script src="js/navigation_w5.js"></script>
+
+</body>
+</html>
