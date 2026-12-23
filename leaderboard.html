@@ -240,6 +240,7 @@
                 <option value="WEEK_04">Week 04</option>
                 <option value="WEEK_05">Week 05</option>
                 <option value="WEEK_06">Week 06</option>
+                <option value="WEEK_07">Week 07</option>
             </select>
         </div>
 
@@ -303,7 +304,9 @@
 
         const previousPage = document.referrer;
 
-        if (previousPage.includes("/week06/")) {
+        if (previousPage.includes("/week07/")) {
+            homeButton.href = "week07/intro.html";
+        } else if(previousPage.includes("/week06/")) {
             homeButton.href = "week06/intro.html";
         } else if (previousPage.includes("/week05/")) {
             homeButton.href = "week05/intro.html";
